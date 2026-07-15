@@ -5,19 +5,22 @@ object HeadOverlayEngine {
         heads: List<DetectedHead>,
         overlayCount: Int,
         faceScale: Float = 1.35f,
+        widthScale: Float = faceScale,
+        heightScale: Float = faceScale,
+        verticalOffsetFraction: Float = 0f,
     ): List<HeadOverlayPlacement> {
         return heads
             .sortedBy { it.centerX }
             .take(overlayCount)
             .mapIndexed { index, head ->
-                val size = maxOf(head.width, head.height) * faceScale
+                val baseSize = maxOf(head.width, head.height)
                 HeadOverlayPlacement(
                     id = head.id,
                     overlayIndex = index,
                     centerX = head.centerX,
-                    centerY = head.centerY,
-                    width = size,
-                    height = size,
+                    centerY = head.centerY + (baseSize * verticalOffsetFraction),
+                    width = baseSize * widthScale,
+                    height = baseSize * heightScale,
                     rotationDegrees = head.rotationZDegrees,
                 )
             }

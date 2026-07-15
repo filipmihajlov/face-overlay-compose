@@ -19,6 +19,9 @@ val heads = MlKitHeadDetector().detectHeads(baseBitmap)
 val placements = HeadOverlayEngine.createInitialPlacements(
     heads = heads,
     overlayCount = overlayBitmaps.size,
+    widthScale = 2.35f,
+    heightScale = 2.35f,
+    verticalOffsetFraction = -0.12f,
 )
 ```
 
