@@ -10,6 +10,7 @@ This project mirrors the structure of `android-camera-cutout`: the reusable code
 - Creating initial overlay placements from detected face bounds.
 - Rendering a Compose editor with draggable overlays.
 - Swapping the first two overlay assignments with a button.
+- Rendering the final edited bitmap for saving or sharing.
 
 ## Usage
 
@@ -27,6 +28,14 @@ HeadOverlayEditor(
     overlayImages = overlayBitmaps.map { it.asImageBitmap() },
     placements = placements,
     onPlacementsChange = { placements = it },
+)
+```
+
+```kotlin
+val outputBitmap = HeadOverlayBitmapRenderer.render(
+    baseImage = baseBitmap,
+    overlayImages = overlayBitmaps,
+    placements = placements,
 )
 ```
 
