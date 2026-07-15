@@ -1,16 +1,41 @@
-*.iml
-.gradle
+# Gradle
+.gradle/
+build/
+**/build/
+
+# Local configuration
+local.properties
 /local.properties
+
+# Android Studio and IntelliJ
+*.iml
+.idea/
 /.idea/caches
 /.idea/libraries
 /.idea/modules.xml
 /.idea/workspace.xml
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
+misc.xml
+deploymentTargetDropDown.xml
+render.experimental.xml
+
+# Android generated artifacts
+captures/
+.externalNativeBuild/
+.cxx/
+*.aab
+*.apk
+output-metadata.json
+
+# Keystore files
+*.jks
+*.keystore
+
+# Google services
+google-services.json
+
+# Logs, profiling, and OS files
+*.log
+*.hprof
 .DS_Store
-/build
-**/build
-/captures
-.externalNativeBuild
-.cxx
-local.properties
