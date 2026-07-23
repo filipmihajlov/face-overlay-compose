@@ -9,6 +9,7 @@ The first version supports:
 - Rendering a Compose editor with draggable overlays.
 - Swapping the first two overlay assignments with a button.
 - Rendering the final edited bitmap for saving or sharing.
+- Drawing an optional frame image over each overlay in preview and export.
 
 ## Basic Usage
 
@@ -29,6 +30,7 @@ HeadOverlayEditor(
     overlayImages = overlayBitmaps.map { it.asImageBitmap() },
     placements = placements,
     onPlacementsChange = { placements = it },
+    frameImage = frameBitmap.asImageBitmap(),
 )
 ```
 
@@ -37,6 +39,8 @@ val outputBitmap = HeadOverlayBitmapRenderer.render(
     baseImage = baseBitmap,
     overlayImages = overlayBitmaps,
     placements = placements,
+    circularOverlays = false,
+    frameImage = frameBitmap,
 )
 ```
 

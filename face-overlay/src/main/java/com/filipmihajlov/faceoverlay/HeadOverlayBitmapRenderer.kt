@@ -14,6 +14,8 @@ object HeadOverlayBitmapRenderer {
         overlayImages: List<Bitmap>,
         placements: List<HeadOverlayPlacement>,
         circularOverlays: Boolean = true,
+        frameImage: Bitmap? = null,
+        frameScale: Float = 1.2f,
     ): Bitmap {
         val output = baseImage.copy(Bitmap.Config.ARGB_8888, true)
         val canvas = Canvas(output)
@@ -49,10 +51,38 @@ object HeadOverlayBitmapRenderer {
                 paint,
             )
             canvas.restore()
+
+            if (frameImage != null) {
+                val frameDestination = destination.scaledFromCenter(frameScale)
+                canvas.save()
+                canvas.rotate(
+                    placement.rotationDegrees,
+                    frameDestination.centerX(),
+                    frameDestination.centerY(),
+                )
+                canvas.drawBitmap(
+                    frameImage,
+                    null,
+                    frameDestination,
+                    paint,
+                )
+                canvas.restore()
+            }
         }
 
         return output
     }
+}
+
+private fun RectF.scaledFromCenter(scale: Float): RectF {
+    val extraWidth = width() * (scale - 1f)
+    val extraHeight = height() * (scale - 1f)
+    return RectF(
+        left - extraWidth / 2f,
+        top - extraHeight / 2f,
+        right + extraWidth / 2f,
+        bottom + extraHeight / 2f,
+    )
 }
 
 private fun Bitmap.centerCropSource(destination: RectF): Rect {

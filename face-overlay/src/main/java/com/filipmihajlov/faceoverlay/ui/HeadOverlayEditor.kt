@@ -1,7 +1,5 @@
 package com.filipmihajlov.faceoverlay.ui
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -43,7 +41,10 @@ fun HeadOverlayEditor(
     onPlacementsChange: (List<HeadOverlayPlacement>) -> Unit,
     modifier: Modifier = Modifier,
     overlayShape: Shape = CircleShape,
+    frameImage: ImageBitmap? = null,
+    frameScale: Float = 1.2f,
     showSwapButton: Boolean = true,
+    dragSensitivity: Float = 1f,
 ) {
     BoxWithConstraints(
         modifier = modifier.background(MaterialTheme.colorScheme.surface),
@@ -75,20 +76,14 @@ fun HeadOverlayEditor(
 
         placements.forEach { placement ->
             val overlayImage = overlayImages.getOrNull(placement.overlayIndex) ?: return@forEach
-            val animatedCenterX by animateFloatAsState(
-                targetValue = placement.centerX,
-                animationSpec = tween(durationMillis = 220),
-                label = "overlayCenterX",
-            )
-            val animatedCenterY by animateFloatAsState(
-                targetValue = placement.centerY,
-                animationSpec = tween(durationMillis = 220),
-                label = "overlayCenterY",
-            )
             val overlayWidth = placement.width * scale
             val overlayHeight = placement.height * scale
-            val left = imageLeft + (animatedCenterX * scale) - overlayWidth / 2f
-            val top = imageTop + (animatedCenterY * scale) - overlayHeight / 2f
+            val left = imageLeft + (placement.centerX * scale) - overlayWidth / 2f
+            val top = imageTop + (placement.centerY * scale) - overlayHeight / 2f
+            val frameWidth = overlayWidth * frameScale
+            val frameHeight = overlayHeight * frameScale
+            val frameLeft = imageLeft + (placement.centerX * scale) - frameWidth / 2f
+            val frameTop = imageTop + (placement.centerY * scale) - frameHeight / 2f
 
             Image(
                 bitmap = overlayImage,
@@ -109,8 +104,8 @@ fun HeadOverlayEditor(
                                 placements.map { item ->
                                     if (item.id == placement.id) {
                                         item.movedBy(
-                                            deltaX = dragAmount.x / scale,
-                                            deltaY = dragAmount.y / scale,
+                                            deltaX = (dragAmount.x / scale) * dragSensitivity,
+                                            deltaY = (dragAmount.y / scale) * dragSensitivity,
                                         )
                                     } else {
                                         item
@@ -120,6 +115,38 @@ fun HeadOverlayEditor(
                         }
                     },
             )
+
+            if (frameImage != null) {
+                Image(
+                    bitmap = frameImage,
+                    contentDescription = null,
+                    contentScale = ContentScale.FillBounds,
+                    modifier = Modifier
+                        .offsetPx(frameLeft, frameTop)
+                        .size(
+                            width = with(density) { frameWidth.toDp() },
+                            height = with(density) { frameHeight.toDp() },
+                        )
+                        .graphicsLayer(rotationZ = placement.rotationDegrees)
+                        .pointerInput(placement.id, placements, scale) {
+                            detectDragGestures { change, dragAmount ->
+                                change.consume()
+                                onPlacementsChange(
+                                    placements.map { item ->
+                                        if (item.id == placement.id) {
+                                            item.movedBy(
+                                                deltaX = (dragAmount.x / scale) * dragSensitivity,
+                                                deltaY = (dragAmount.y / scale) * dragSensitivity,
+                                            )
+                                        } else {
+                                            item
+                                        }
+                                    },
+                                )
+                            }
+                        },
+                )
+            }
         }
 
         if (showSwapButton && placements.size >= 2) {
