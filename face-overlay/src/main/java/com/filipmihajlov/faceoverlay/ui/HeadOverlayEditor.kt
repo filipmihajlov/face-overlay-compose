@@ -43,6 +43,7 @@ fun HeadOverlayEditor(
     overlayShape: Shape = CircleShape,
     frameImage: ImageBitmap? = null,
     frameScale: Float = 1.2f,
+    framedOverlayScale: Float = 1f,
     showSwapButton: Boolean = true,
     dragSensitivity: Float = 1f,
 ) {
@@ -78,22 +79,26 @@ fun HeadOverlayEditor(
             val overlayImage = overlayImages.getOrNull(placement.overlayIndex) ?: return@forEach
             val overlayWidth = placement.width * scale
             val overlayHeight = placement.height * scale
-            val left = imageLeft + (placement.centerX * scale) - overlayWidth / 2f
-            val top = imageTop + (placement.centerY * scale) - overlayHeight / 2f
             val frameWidth = overlayWidth * frameScale
             val frameHeight = overlayHeight * frameScale
             val frameLeft = imageLeft + (placement.centerX * scale) - frameWidth / 2f
             val frameTop = imageTop + (placement.centerY * scale) - frameHeight / 2f
+            val framedOverlayWidth = frameWidth * framedOverlayScale
+            val framedOverlayHeight = frameHeight * framedOverlayScale
+            val contentWidth = if (frameImage == null) overlayWidth else framedOverlayWidth
+            val contentHeight = if (frameImage == null) overlayHeight else framedOverlayHeight
+            val contentLeft = imageLeft + (placement.centerX * scale) - contentWidth / 2f
+            val contentTop = imageTop + (placement.centerY * scale) - contentHeight / 2f
 
             Image(
                 bitmap = overlayImage,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .offsetPx(left, top)
+                    .offsetPx(contentLeft, contentTop)
                     .size(
-                        width = with(density) { overlayWidth.toDp() },
-                        height = with(density) { overlayHeight.toDp() },
+                        width = with(density) { contentWidth.toDp() },
+                        height = with(density) { contentHeight.toDp() },
                     )
                     .graphicsLayer(rotationZ = placement.rotationDegrees)
                     .clip(overlayShape)

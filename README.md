@@ -33,6 +33,7 @@ HeadOverlayEditor(
     placements = placements,
     onPlacementsChange = { placements = it },
     frameImage = frameBitmap.asImageBitmap(),
+    framedOverlayScale = 0.62f,
 )
 ```
 
@@ -43,6 +44,7 @@ val outputBitmap = HeadOverlayBitmapRenderer.render(
     placements = placements,
     circularOverlays = false,
     frameImage = frameBitmap,
+    framedOverlayScale = 0.62f,
 )
 ```
 
