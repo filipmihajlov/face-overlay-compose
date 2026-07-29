@@ -46,6 +46,7 @@ fun HeadOverlayEditor(
     framedOverlayScale: Float = 1f,
     showSwapButton: Boolean = true,
     dragSensitivity: Float = 1f,
+    frameImages: List<ImageBitmap> = emptyList(),
 ) {
     BoxWithConstraints(
         modifier = modifier.background(MaterialTheme.colorScheme.surface),
@@ -77,6 +78,8 @@ fun HeadOverlayEditor(
 
         placements.forEach { placement ->
             val overlayImage = overlayImages.getOrNull(placement.overlayIndex) ?: return@forEach
+            val resolvedFrameImage =
+                frameImages.getOrNull(placement.overlayIndex) ?: frameImage
             val overlayWidth = placement.width * scale
             val overlayHeight = placement.height * scale
             val frameWidth = overlayWidth * frameScale
@@ -85,8 +88,10 @@ fun HeadOverlayEditor(
             val frameTop = imageTop + (placement.centerY * scale) - frameHeight / 2f
             val framedOverlayWidth = frameWidth * framedOverlayScale
             val framedOverlayHeight = frameHeight * framedOverlayScale
-            val contentWidth = if (frameImage == null) overlayWidth else framedOverlayWidth
-            val contentHeight = if (frameImage == null) overlayHeight else framedOverlayHeight
+            val contentWidth =
+                if (resolvedFrameImage == null) overlayWidth else framedOverlayWidth
+            val contentHeight =
+                if (resolvedFrameImage == null) overlayHeight else framedOverlayHeight
             val contentLeft = imageLeft + (placement.centerX * scale) - contentWidth / 2f
             val contentTop = imageTop + (placement.centerY * scale) - contentHeight / 2f
 
@@ -121,9 +126,9 @@ fun HeadOverlayEditor(
                     },
             )
 
-            if (frameImage != null) {
+            if (resolvedFrameImage != null) {
                 Image(
-                    bitmap = frameImage,
+                    bitmap = resolvedFrameImage,
                     contentDescription = null,
                     contentScale = ContentScale.FillBounds,
                     modifier = Modifier

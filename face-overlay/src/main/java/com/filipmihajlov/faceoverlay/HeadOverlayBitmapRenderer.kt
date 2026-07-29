@@ -17,6 +17,7 @@ object HeadOverlayBitmapRenderer {
         frameImage: Bitmap? = null,
         frameScale: Float = 1.2f,
         framedOverlayScale: Float = 1f,
+        frameImages: List<Bitmap> = emptyList(),
     ): Bitmap {
         val output = baseImage.copy(Bitmap.Config.ARGB_8888, true)
         val canvas = Canvas(output)
@@ -24,6 +25,8 @@ object HeadOverlayBitmapRenderer {
 
         placements.forEach { placement ->
             val overlay = overlayImages.getOrNull(placement.overlayIndex) ?: return@forEach
+            val resolvedFrameImage =
+                frameImages.getOrNull(placement.overlayIndex) ?: frameImage
             val placementDestination = RectF(
                 placement.left,
                 placement.top,
@@ -31,7 +34,7 @@ object HeadOverlayBitmapRenderer {
                 placement.top + placement.height,
             )
             val frameDestination = placementDestination.scaledFromCenter(frameScale)
-            val destination = if (frameImage == null) {
+            val destination = if (resolvedFrameImage == null) {
                 placementDestination
             } else {
                 frameDestination.scaledFromCenter(framedOverlayScale)
@@ -59,7 +62,7 @@ object HeadOverlayBitmapRenderer {
             )
             canvas.restore()
 
-            if (frameImage != null) {
+            if (resolvedFrameImage != null) {
                 canvas.save()
                 canvas.rotate(
                     placement.rotationDegrees,
@@ -67,7 +70,7 @@ object HeadOverlayBitmapRenderer {
                     frameDestination.centerY(),
                 )
                 canvas.drawBitmap(
-                    frameImage,
+                    resolvedFrameImage,
                     null,
                     frameDestination,
                     paint,
